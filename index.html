@@ -12,6 +12,20 @@
   <title>Sathish Kumar | Freelance Unity 3D Developer</title>
 
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .hero-card {position:relative}
+    #watch-game {position:absolute;inset:0;z-index:5;width:100%;height:100%;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:#101409;font:700 16px system-ui}
+    #watch-game span {display:flex;gap:12px;align-items:center;padding:15px 22px;border-radius:40px;background:#abff47;box-shadow:0 4px 24px #0006}
+    #watch-game:hover span {background:#c5ff85}
+    #watch-game:focus-visible {outline:3px solid white;outline-offset:-6px}
+    #reel {margin:auto;padding:0;border:1px solid #34383b;border-radius:16px;background:#0b0d0f;color:white;width:min(94vw,1120px);max-height:95dvh}
+    #reel::backdrop {background:rgba(0,0,0,.85)}
+    #reel form {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;font:600 16px system-ui}
+    #reel button {font:inherit;color:#abff47;background:transparent;border:0;cursor:pointer;padding:9px}
+    #reel video {display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:75dvh;background:black;object-fit:contain}
+    #reel p {padding:16px;color:white}
+    #reel a {color:#abff47}
+  </style>
 </head>
 
 <body>
@@ -102,7 +116,9 @@
 
         <div class="hero-card">
 
-          <!-- ROOT IMAGE -->
+          <button id="watch-game" type="button" aria-haspopup="dialog" aria-controls="reel">
+            <span><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M1 1L15 9L1 17Z"/></svg>Watch Gameplay</span>
+          </button>
           <img
             src="forest-main.png"
             alt="3D Forest Exploration Game"
@@ -863,5 +879,28 @@
       new Date().getFullYear();
   </script>
 
+  <dialog id="reel" aria-labelledby="reel-title">
+    <form method="dialog">
+      <strong id="reel-title">Virtual Park · Gameplay</strong>
+      <button type="submit" autofocus>Close ×</button>
+    </form>
+    <video controls playsinline preload="none" poster="forest-main.png" aria-label="Virtual Park gameplay showreel"></video>
+    <p hidden>Playback failed. <a href="gameplay.mp4">Open the video directly</a></p>
+  </dialog>
+  <script>
+    const reel = document.getElementById('reel');
+    const film = reel.querySelector('video');
+    const warning = reel.querySelector('p');
+    document.getElementById('watch-game').addEventListener('click', () => {
+      reel.showModal();
+      if (!film.hasAttribute('src') || film.error) {
+        warning.hidden = true;
+        film.src = 'gameplay.mp4';
+      }
+      film.play().catch(() => { if (film.error) warning.hidden = false; });
+    });
+    film.addEventListener('error', () => { warning.hidden = false; });
+    reel.addEventListener('close', () => film.pause());
+  </script>
 </body>
 </html>
